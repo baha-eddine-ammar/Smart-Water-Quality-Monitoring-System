@@ -1,0 +1,10 @@
+Example ESP8266/ESP32 sketch approach (Arduino pseudocode):
+- Read lines from HardwareSerial connected to STM32
+- When a JSON line arrives, perform an HTTP POST to the Flask server at /ingest with Content-Type: application/json
+
+Simplified flow:
+1. Connect to Wi-Fi
+2. Open TCP/HTTP client
+3. For each incoming serial line:
+   client.print("POST /ingest HTTP/1.1\r\nHost: SERVER_IP\r\nContent-Type: application/json\r\nContent-Length: ...\r\n\r\n");
+   client.print(json_line);

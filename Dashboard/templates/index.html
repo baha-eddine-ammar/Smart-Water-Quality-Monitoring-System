@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Water Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2>Smart Water Quality Monitoring - Live</h2>
+  <canvas id="phChart" width="600" height="200"></canvas>
+  <canvas id="turbChart" width="600" height="200"></canvas>
+  <canvas id="tempChart" width="600" height="200"></canvas>
+  <canvas id="doChart" width="600" height="200"></canvas>
+
+<script>
+async function fetchData(){
+  const res = await fetch('/data');
+  const arr = await res.json();
+  return arr;
+}
+
+function pushToChart(chart, labels, dataset, maxPoints=100){
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = dataset;
+  chart.update();
+}
+
+function createChart(ctx, label, unit){
+  return new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: label + ' ('+unit+')',
+        data: [],
+        fill: false,
+        tension: 0.2
+      }]
+    },
+    options: { animation: false, scales: { x: { display: false } } }
+  });
+}
+
+const phChart = createChart(document.getElementById('phChart').getContext('2d'),'pH','pH');
+const turbChart = createChart(document.getElementById('turbChart').getContext('2d'),'Turbidity','NTU');
+const tempChart = createChart(document.getElementById('tempChart').getContext('2d'),'Temperature','C');
+const doChart = createChart(document.getElementById('doChart').getContext('2d'),'Dissolved O2','mg/L');
+
+async function refresh(){
+  const data = await fetchData();
+  const labels = data.map(s => new Date(s.time).toLocaleTimeString());
+  pushToChart(phChart, labels, data.map(s=>s.pH));
+  pushToChart(turbChart, labels, data.map(s=>s.turbidity));
+  pushToChart(tempChart, labels, data.map(s=>s.temp));
+  pushToChart(doChart, labels, data.map(s=>s.do));
+}
+
+setInterval(refresh, 2000);
+refresh();
+</script>
+</body>
+</html>
